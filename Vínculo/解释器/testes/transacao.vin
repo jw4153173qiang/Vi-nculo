@@ -1,0 +1,7 @@
+operação registar recebe Texto produz Inteiro «
+    iniciar transação.
+    revelar «evento: » + «ok».
+    confirmar transação.
+    devolver 1.
+».
+revelar registar(«teste»).

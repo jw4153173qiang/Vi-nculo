@@ -1,0 +1,4 @@
+relação dobro ⟨origem; resultado⟩ ← resultado ≡ origem × 2.
+consultar dobro ⟨?resultado; 20⟩.
+revelar resultado.
+revelar origem.

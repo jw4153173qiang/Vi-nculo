@@ -1,0 +1,12 @@
+valor ótimo := procurar ⟨x⟩
+    domínio inteiros de 1 até 10
+    sujeito a « x ≥ 4; »
+    minimizar x
+    entregar melhor_solução.
+examinar ótimo «
+    caso Ótimo:
+        revelar «ótimo: » + texto(ótimo.solução.x).
+    caso Impossível:
+        revelar «impossível».
+».
+revelar ótimo.prova_otimalidade.

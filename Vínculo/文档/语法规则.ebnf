@@ -1,0 +1,180 @@
+(* Vínculo — 语法规则，版本 0.1.0。
+
+   本文件描述 C 解释器实际接受的语法（解释器/src/parser.c）。
+   终结符保留葡萄牙语原文；«...» 按位置表示文本或块，具体由词法决定（见 L3）。
+
+   记法：{ X } = 零次或多次；[ X ] = 可选；( A | B ) = 二选一。
+*)
+
+programa        = { separador }, [ item, { { separador }, item } ], { separador } ;
+
+item            = fato | valor | revelar | entidade | relacao | consultar
+                | incognita | contrato | procedimento | operacao | procura_cmd
+                | examinar | tabela | servico | interface ;
+
+(* L1. "="、"=="、"<-"、">="、"<="、"!="、"*"、"/"、"-" 是文本运算符的 ASCII 写法。
+       "≡" 和 "=" 产生同一个记号。 *)
+fato            = "fato", ident, ( "≡" | "=" | "==" ), expressao, separador ;
+valor           = "valor", ident, [ ":", tipo ], ":=", expressao, separador ;
+revelar         = "revelar", expressao, separador ;
+
+entidade        = "entidade", ident, bloco_campos ;
+tabela          = "tabela", ident, bloco_campos ;
+bloco_campos    = "«", { separador | campo | invariante }, "»" ;
+campo           = ident, ":", tipo, { "único" | "unico" | "obrigatório" | "obrigatorio" },
+                  [ ":=", expressao ], separador ;
+invariante      = "exigir", expressao, separador ;
+
+relacao         = ( "relação" | "relacao" ), ident, parametros, "←", expressao, separador ;
+parametros      = "⟨", [ parametro, { ( ";" | "," ), parametro } ], "⟩" ;
+parametro       = ident, [ ":", tipo ] ;
+
+consultar       = "consultar", ident, argumentos_angulares, separador ;
+argumentos_angulares = "⟨", [ expressao, { ( ";" | "," ), expressao } ], "⟩" ;
+
+incognita       = ( "incógnita" | "incognita" ), ident, ":", tipo,
+                  ( "domínio" | "dominio" ), dominio, separador ;
+dominio         = [ ( "inteiros" | "inteiro" ) ], [ "de" ],
+                  ( "{" [ expressao, { ( "," | ";" ), expressao } ], "}"
+                  | expressao, "até", expressao ) ;
+
+contrato        = "contrato", ident, "«",
+                  { ( ( "exigir" | "garantir" ), expressao, separador ) }, "»" ;
+
+procedimento    = "procedimento", ident, [ parametros ], [ "produz", tipo ],
+                  bloco_comandos ;
+operacao        = ( "operação" | "operacao" ), ident,
+                  [ "recebe", ( parametros | ident ) ], [ "produz", tipo ],
+                  bloco_comandos ;
+bloco_comandos  = "«", { separador | comando }, "»" ;
+
+comando         = valor_cmd | revelar_cmd | devolver | se | enquanto | para
+                | procura_cmd | examinar_cmd | transacao | atribuicao
+                | expressao_cmd ;
+valor_cmd       = "valor", ident, [ ":", tipo ], ":=", expressao, separador ;
+revelar_cmd     = "revelar", expressao, separador ;
+devolver        = "devolver", expressao, separador ;
+se              = "se", expressao, bloco_comandos,
+                  [ ( "senão" | "senao" ), bloco_comandos ] ;
+enquanto        = "enquanto", expressao, bloco_comandos ;
+para            = "para", ident, "em", expressao, bloco_comandos ;
+procura_cmd     = procura, separador ;
+examinar_cmd    = "examinar", expressao, bloco_casos ;
+bloco_casos     = "«", { separador | caso }, "»" ;
+caso            = "caso", ident, [ ":" ], { comando } ;
+transacao       = ( "iniciar" | "confirmar" | "reverter" ),
+                  ( "transação" | "transacao" ), separador ;
+atribuicao      = expressao, ":=", expressao, separador ;
+expressao_cmd   = expressao, separador ;
+
+(* L2. 以表达式开头的命令，只有下一个记号是 ":=" 时才是赋值；否则表达式被丢弃。 *)
+
+procura         = "procurar",
+                  ( "⟨", [ ident, { ( ";" | "," ), ident } ], "⟩" | ident ),
+                  ( "domínio" | "dominio" ), dominio,
+                  "sujeito", "a", bloco_restricoes,
+                  [ objetivo, { "depois", objetivo } ],
+                  [ "entregar", ( "soluções" | "solucoes"
+                                | "melhor_solução" | "melhor_solucao" ) ],
+                  [ "limite", numero, [ ( "segundos" | "segundo" ) ] ] ;
+bloco_restricoes = "«", { separador | expressao, separador }, "»" ;
+objetivo        = ( "minimizar" | "maximizar" ), expressao ;
+
+(* L4. procurar 以分隔符结尾时是项；出现在表达式内部时是表达式。 *)
+
+examinar        = "examinar", expressao, bloco_casos ;
+
+servico         = ( "serviço" | "servico" ), ident, "«", { separador | acesso }, "»" ;
+interface       = "interface", ident, "«", { separador | acesso }, "»" ;
+acesso          = [ "acesso" ], ident,
+                  [ "recebe", ( parametros | tipo ) ], [ "produz", tipo ],
+                  separador ;
+
+(* 优先级从低到高：ou < e < 比较 < + − < × ÷ % < ^。
+   "^" 右结合，其余二元运算符左结合。
+   前缀 "−"/"não" 只作用于紧随其后的后缀表达式，因此 "−2 ^ 2" 是 "(−2) ^ 2" = 4。
+   要得到 −(2 ^ 2)，必须写括号。 *)
+expressao       = ou ;
+ou              = e, { "ou", e } ;
+e               = comparacao, { "e", comparacao } ;
+comparacao      = soma, { ( "≡" | "=" | "==" | "≠" | "!="
+                         | "<" | "≤" | "<=" | ">" | "≥" | ">=" ), soma } ;
+soma            = produto, { ( "+" | "−" | "-" ), produto } ;
+produto         = potencia, { ( "×" | "*" | "÷" | "/" | "%" ), potencia } ;
+potencia        = unaria, [ "^", potencia ] ;
+unaria          = ( "−" | "-" | "não" | "nao" ), unaria | posfixo ;
+posfixo         = primaria,
+                  { "." ident
+                  | "(" [ argumentos ], ")"
+                  | argumentos_angulares
+                  | "[" expressao, "]" } ;
+argumentos      = expressao, { ( ";" | "," ), expressao } ;
+
+(* L5. "nome⟨...⟩" 只有在前面的 "nome" 是简单变量时才是关系调用；
+       其他后缀角括号报 VIN020。
+   L6. "x[i]" 是 índice(x, i) 的语法糖。 *)
+
+primaria        = inteiro | decimal | texto
+                | "verdadeiro" | "falso" | "nulo"
+                | ident
+                | "?", ident
+                | "⟨", [ argumentos ], "⟩"
+                | "[", [ argumentos ], "]"
+                | "{", [ argumentos ], "}"
+                | "(", expressao, ")"
+                | "se", expressao, ( "então" | "entao" ), expressao,
+                  ( "senão" | "senao" ), expressao
+                | procura ;
+
+(* L7. 单元素的 "⟨x⟩" 是分组，不是单元素元组；"⟨⟩" 是空元组。
+       "[]" 是空列表；"{}" 是空集合。没有映射字面量。
+   L8. examinar 的 case 体到下一个 "caso" 或块结束为止，case 本身没有终结符。 *)
+
+tipo            = "Inteiro" | "Natural" | "Decimal" | "Real" | "Texto"
+                | "Caractere" | ( "Lógico" | "Logico" )
+                | "Lista", [ "[", tipo, "]" ]
+                | "Conjunto", [ "[", tipo, "]" ]
+                | "Mapa", [ "[", tipo, ( "," | ";" ), tipo, "]" ]
+                | "Opcional", [ "[", tipo, "]" ]
+                | "Resultado", [ "[", tipo, "]" ]
+                | "Tupla", [ "[", tipo, { ( ";" | "," ), tipo }, "]" ]
+                | ident ;
+
+separador       = "." | ";" ;
+numero          = inteiro | decimal ;
+
+(* 词法说明
+   L1. 源码 UTF-8。标识符：Unicode 字母或 "_" 开头，后续是字母、数字、"_"、
+       组合记号。C 实现接受的字母范围是拉丁字母及扩展（U+00C0–U+024F）、
+       组合附加符号（U+0300–U+036F）、西里尔字母（U+0400–U+04FF）和拉丁
+       扩展附加（U+1E00–U+1EFF）。标识符按字节比较，不做 NFC 归一化。
+
+   L2. 注释："#" 到行尾，"//" 到行尾。
+
+   L3. 文本："«...»" 或双引号 "..."。中间至少有一个真实换行的 "«...»" 是块，
+       用来包住过程体、字段块、约束块等；不含换行的 "«...»" 是文本值。
+       "«»" 可以嵌套。转义：\n、\t、\\、\»、\"。转义的 \n 不算换行。
+
+   L4. 数字：十进制整数；小数用逗号，最多四位（19,99）。点不是小数分隔符。
+
+   L5. 终结符："." 和 ";"。紧跟字母或 "_" 的 "." 是成员访问，不是终结符；
+       紧跟空白或符号的 "." 是终结符。
+
+   L6. 文本运算符与 ASCII 等价形式：
+       ≡ = ==   相等
+       ≠ !=     不等
+       × *      乘
+       ÷ /      除
+       − -      减 / 取负
+       ≥ >=     大于等于
+       ≤ <=     小于等于
+       ← <-     关系体箭头
+       ^        幂
+       %        余数
+*)
+ident           = letra, { letra | dígito | "_" } ;
+letra           = ? 按 L1 的 Unicode 字母 ? ;
+inteiro         = dígito, { dígito } ;
+digito          = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" ;
+decimal         = dígito, { dígito }, ",", dígito, { dígito } ;  (* 最多四位 *)
+texto           = ? 见 L3 ? ;

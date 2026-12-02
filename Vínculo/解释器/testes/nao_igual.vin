@@ -1,0 +1,7 @@
+valor r := procurar ⟨x⟩
+    domínio inteiros de 1 até 3
+    sujeito a « x ≠ 2; »
+    maximizar x
+    entregar melhor_solução.
+revelar r.estado.
+revelar r.solução.x.

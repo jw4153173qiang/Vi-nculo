@@ -1,0 +1,8 @@
+procurar ⟨a; b⟩
+    domínio de 10 até 90
+    sujeito a «
+        a + b ≡ 100;
+        a ≥ b;
+    »
+    minimizar a − b
+    entregar melhor_solução.

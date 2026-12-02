@@ -1,0 +1,5 @@
+valor preço := 25.
+valor quantidade := 8.
+valor total := preço × quantidade.
+
+revelar total.

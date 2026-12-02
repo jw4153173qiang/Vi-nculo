@@ -1,0 +1,4 @@
+valor a := 0,10.
+valor b := 0,20.
+revelar a + b.
+revelar 19,99 × 3.

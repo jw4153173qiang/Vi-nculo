@@ -1,0 +1,9 @@
+procurar ⟨a; b; c⟩
+    domínio inteiros de 20 até 100
+    sujeito a «
+        a + b + c ≡ 100;
+        a ≥ b;
+        b ≥ c;
+    »
+    minimizar a − c
+    entregar melhor_solução.

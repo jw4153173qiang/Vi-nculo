@@ -1,0 +1,9 @@
+procedimento fatorial ⟨n : Inteiro⟩ produz Inteiro «
+    se n ≤ 1 «
+        devolver 1;
+    » senão «
+        devolver n × fatorial(n − 1);
+    »
+».
+
+revelar fatorial(5).
