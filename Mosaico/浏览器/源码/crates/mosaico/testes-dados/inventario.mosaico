@@ -1,0 +1,39 @@
+painel Inventário ◇
+
+    título ≔ «Gestão de estoque»
+    dimensão ≔ ⟨1280; 800⟩
+    fundo ≔ cor⟨246; 248; 251⟩
+
+    peça Cabeçalho ▫
+        texto ≔ «Produtos»
+        altura ≔ 64
+        fundo ≔ cor⟨30; 58; 95⟩
+        frente ≔ cor⟨255; 255; 255⟩
+        tamanho_fonte ≔ 24
+    ▫
+
+    peça Menu ▫
+        texto ≔ «Menu lateral»
+        largura ≔ 220
+        fundo ≔ cor⟨255; 255; 255⟩
+    ▫
+
+    peça ÁreaPrincipal ▫
+        texto ≔ «Tabela de produtos»
+        fundo ≔ cor⟨255; 255; 255⟩
+    ▫
+
+    vínculos «
+        Cabeçalho.topo ≡ painel.topo + 16;
+        Cabeçalho.esquerda ≡ painel.esquerda + 16;
+        Cabeçalho.direita ≡ painel.direita − 16;
+        Menu.topo ≡ Cabeçalho.base + 16;
+        Menu.esquerda ≡ painel.esquerda + 16;
+        Menu.base ≡ painel.base − 16;
+        ÁreaPrincipal.esquerda ≡ Menu.direita + 16;
+        ÁreaPrincipal.topo ≡ Menu.topo;
+        ÁreaPrincipal.direita ≡ painel.direita − 16;
+        ÁreaPrincipal.base ≡ painel.base − 16;
+    »
+
+◇

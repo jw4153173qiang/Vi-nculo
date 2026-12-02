@@ -1,0 +1,58 @@
+# 点击按钮执行本机命令，输出写进 Saida。
+# 打开：./浏览器/navegador-mosaico 示例/servico.mosaico
+
+painel Servico ◇
+
+    título ≔ «Execução local»
+    dimensão ≔ ⟨900; 560⟩
+    fundo ≔ cor⟨244; 247; 251⟩
+    comando ≔ "/bin/echo painel iniciado"
+    saida_em ≔ «Saida»
+
+    peça Titulo ▫
+        texto ≔ «Chamada de processo local»
+        aparência ≔ Titulo
+        posição ≔ ⟨32; 28⟩
+        dimensão ≔ ⟨560; 36⟩
+    ▫
+
+    peça Ajuda ▫
+        texto ≔ «Clique no botão; o comando vem da página.»
+        aparência ≔ TextoFraco
+        posição ≔ ⟨32; 68⟩
+        dimensão ≔ ⟨560; 20⟩
+    ▫
+
+    peça Botao ▫
+        texto ≔ «Executar»
+        tipo ≔ botão
+        aparência ≔ Botao
+        posição ≔ ⟨32; 108⟩
+        dimensão ≔ ⟨200; 44⟩
+        comando ≔ "/bin/echo botao pressionado"
+    ▫
+
+    peça RotuloSaida ▫
+        texto ≔ «SAÍDA»
+        aparência ≔ TextoFraco
+        posição ≔ ⟨32; 176⟩
+        dimensão ≔ ⟨200; 18⟩
+    ▫
+
+    peça Saida ▫
+        texto ≔ «aguardando execução»
+        aparência ≔ Saida
+        posição ≔ ⟨32; 200⟩
+        dimensão ≔ ⟨836; 200⟩
+    ▫
+
+    vínculos «
+        Titulo.esquerda ≡ painel.esquerda + 32;
+        Ajuda.esquerda ≡ Titulo.esquerda;
+        Botao.esquerda ≡ painel.esquerda + 32;
+        RotuloSaida.esquerda ≡ Botao.esquerda;
+        Saida.esquerda ≡ RotuloSaida.esquerda;
+        Saida.direita ≡ painel.direita − 32;
+        Saida.altura ≡ 200;
+    »
+◇

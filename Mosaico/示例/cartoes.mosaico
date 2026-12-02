@@ -1,0 +1,67 @@
+# 三张卡片：外观引用与相对定位。
+# 打开：./浏览器/navegador-mosaico 示例/cartoes.mosaico
+# 外观定义在 示例/aparencias/tema.mosaico。
+
+painel Cartoes ◇
+
+    título ≔ «Cartões»
+    dimensão ≔ ⟨1000; 640⟩
+    fundo ≔ cor⟨244; 247; 251⟩
+
+    peça Titulo ▫
+        texto ≔ «Resumo do mês»
+        aparência ≔ Titulo
+        posição ≔ ⟨32; 28⟩
+        dimensão ≔ ⟨420; 36⟩
+    ▫
+
+    peça Nota ▫
+        texto ≔ «Atualizado hoje»
+        aparência ≔ TextoFraco
+        posição ≔ ⟨32; 66⟩
+        dimensão ≔ ⟨300; 20⟩
+    ▫
+
+    peça CartaoA ▫
+        texto ≔ «Pedidos · 128»
+        aparência ≔ Cartao
+        dimensão ≔ ⟨280; 140⟩
+        margem_interna ≔ 20
+    ▫
+
+    peça CartaoB ▫
+        texto ≔ «Receita · 19.480»
+        aparência ≔ Cartao
+        dimensão ≔ ⟨280; 140⟩
+        margem_interna ≔ 20
+    ▫
+
+    peça CartaoC ▫
+        texto ≔ «Ticket médio · 152»
+        aparência ≔ Cartao
+        dimensão ≔ ⟨280; 140⟩
+        margem_interna ≔ 20
+    ▫
+
+    peça Rodape ▫
+        texto ≔ «Cartões acompanham a largura da janela.»
+        aparência ≔ TextoFraco
+        dimensão ≔ ⟨640; 20⟩
+    ▫
+
+    vínculos «
+        Titulo.esquerda ≡ painel.esquerda + 32;
+        Nota.esquerda ≡ Titulo.esquerda;
+        CartaoA.esquerda ≡ painel.esquerda + 32;
+        CartaoB.esquerda ≡ CartaoA.direita + 24;
+        CartaoC.esquerda ≡ CartaoB.direita + 24;
+        CartaoA.topo ≡ Nota.base + 24;
+        CartaoB.topo ≡ CartaoA.topo;
+        CartaoC.topo ≡ CartaoA.topo;
+        CartaoA.largura ≡ 280;
+        CartaoB.largura ≡ 280;
+        CartaoC.direita ≤ painel.direita − 32;
+        Rodape.topo ≡ CartaoA.base + 30;
+        Rodape.esquerda ≡ CartaoA.esquerda;
+    »
+◇

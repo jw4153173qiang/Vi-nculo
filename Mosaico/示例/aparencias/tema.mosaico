@@ -1,0 +1,37 @@
+# 示例页面共用的外观：卡片、标题、弱文本、按钮、输出区。
+
+aparência Cartao ◇
+    fundo ≔ cor⟨255; 255; 255⟩
+    borda ≔ cor⟨226; 232; 240⟩
+    raio ≔ 14
+    sombra ≔ verdadeiro
+◇
+
+aparência Titulo ◇
+    sem_fundo ≔ verdadeiro
+    frente ≔ cor⟨15; 23; 42⟩
+    tamanho_fonte ≔ 25
+    negrito ≔ verdadeiro
+◇
+
+aparência TextoFraco ◇
+    sem_fundo ≔ verdadeiro
+    frente ≔ cor⟨100; 116; 139⟩
+    tamanho_fonte ≔ 12
+◇
+
+aparência Botao ◇
+    fundo ≔ cor⟨13; 148; 136⟩
+    frente ≔ cor⟨255; 255; 255⟩
+    raio ≔ 10
+    tamanho_fonte ≔ 14
+    negrito ≔ verdadeiro
+◇
+
+aparência Saida ◇
+    fundo ≔ cor⟨15; 23; 42⟩
+    frente ≔ cor⟨209; 250; 229⟩
+    raio ≔ 10
+    tamanho_fonte ≔ 12
+    margem_interna ≔ 16
+◇

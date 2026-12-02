@@ -1,0 +1,57 @@
+(* Mosaico — 语法规则，版本 0.1.0。
+
+   本文件是 Mosaico 页面语言的语法规则，对应
+   crates/mosaico/src/parser.rs 的实际实现。页面不依赖 HTML、CSS 或 DOM。
+
+   记法：{ X } = 零次或多次；[ X ] = 可选；( A | B ) = 二选一。
+*)
+
+programa        = { declaração } ;
+declaração      = painel | aparência ;
+
+painel          = "painel" ident "◇" { item_painel } "◇" ;
+item_painel     = propriedade | peça | vínculos ;
+peça            = "peça" ident "▫" { item_peça } "▫" ;
+item_peça       = propriedade | peça ;
+vínculos        = ( "vínculos" | "vinculos" ) bloco ;
+bloco           = "«" { vínculo } "»" ;
+
+vínculo         = [ prioridade ] lado operador expressao_linear ";" ;
+prioridade      = "obrigatório" | "preferível" | "flexível" ;
+lado            = ident "." ident ;
+operador        = "≡" | "≥" | "≤" ;
+expressao_linear= termo { ( "+" | "−" ) termo } ;
+termo           = numero [ "×" lado ]
+                | lado [ "×" numero ]
+                | numero ;
+
+propriedade     = ident "≔" valor [ ";" ] ;
+valor           = texto | numero | tupla | cor | "verdadeiro" | "falso"
+                | "texto" texto | "cor" "⟨" canal ";" canal ";" canal
+                  [ ";" canal ] "⟩" | ident | efeito ;
+tupla           = "⟨" numero { ";" numero } "⟩" ;
+efeito          = ( "arredondado" | "sombra" | "gradiente" )
+                  [ "⟨" numero { ";" numero } "⟩" ] ;
+cor             = "cor" "⟨" canal ";" canal ";" canal [ ";" canal ] "⟩" ;
+canal           = numero ;
+
+aparência       = "aparência" ident "◇" { item_aparência } "◇" ;
+item_aparência  = propriedade | estado ;
+estado          = "estado" ident bloco_propriedades ;
+bloco_propriedades = "«" { propriedade } "»" ;
+
+ident           = letra { letra | dígito | "_" } ;
+texto           = "«" texto_sem_quebra "»" | '"' texto_sem_quebra '"' ;
+numero          = dígito { dígito } [ "," dígito { dígito } ] ;
+canal           = inteiro ; (* 0..255，语义检查 *)
+
+(* 词法说明
+   - 源码 UTF-8。注释："#" 到行尾，"//" 到行尾。
+   - 标识符：字母或 "_" 开头，后续字母、数字、"_"，接受带重音的字母。
+   - "≔" 和 ":=" 等价；"="、"=="、"≡" 都产生相等记号。
+   - 文本："«...»" 或双引号。含真实换行的 "«...»" 是块（Bloco），
+     在属性值位置解析为空值。
+   - 数字：整数或逗号小数；点不是小数点。
+   - 换行是记号，属性的结束靠换行；";" 可选。
+   - 部件和面板的关闭符分别是 "▫" 和 "◇"。
+*)

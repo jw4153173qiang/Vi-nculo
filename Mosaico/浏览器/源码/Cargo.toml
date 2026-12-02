@@ -1,0 +1,25 @@
+[workspace]
+members = [
+    "crates/nucleo",
+    "crates/motor",
+    "crates/ponte",
+    "crates/mosaico",
+    "crates/navegador",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+authors = ["Coletivo Vínculo"]
+
+[workspace.dependencies]
+nucleo = { path = "crates/nucleo" }
+motor = { path = "crates/motor" }
+mosaico = { path = "crates/mosaico" }
+ponte = { path = "crates/ponte" }
+
+[profile.release]
+lto = true
+codegen-units = 1

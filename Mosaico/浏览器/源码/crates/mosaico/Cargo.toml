@@ -1,0 +1,15 @@
+[package]
+name = "mosaico"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "mosaico"
+path = "src/main.rs"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+nucleo = { workspace = true }
